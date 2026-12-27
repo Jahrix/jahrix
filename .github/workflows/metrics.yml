@@ -13,17 +13,18 @@ concurrency:
 jobs:
   metrics:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
+      - uses: actions/checkout@v4
       # Pinned to v3.34, so a changed tag can't run new code here.
       - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
         with:
           # GitHub's own short-lived token for this repo. It sees public data only.
           token: ${{ github.token }}
-          committer_branch: ${{ github.ref_name }}
+          output_action: none
           user: Jahrix
           template: classic
-          base: header, activity, community, repositories, metadata
+          base: header, activity, community, metadata
           config_octicon: yes
           config_timezone: America/New_York
           plugin_languages: yes
@@ -32,16 +33,16 @@ jobs:
           plugin_languages_indepth: yes
           plugin_languages_indepth_custom: >-
             Jahrix/jahrix-stack,
-            aurelia-works/Aurelia-Transit-Railway,
             aurelia-works/Transport-Simulation-Core,
             aurelia-works/AureliaShaders,
             aurelia-works/aureliamap,
             aurelia-works/AureliaRadio,
             aurelia-works/AureliaLaunch,
             aurelia-works/aurelia-transit-architecture,
-            aurelia-works/aurelia-transit-utilities
-          plugin_languages_analysis_timeout: 15
-          plugin_languages_analysis_timeout_repositories: 7.5
+            aurelia-works/aurelia-transit-utilities,
+            aurelia-works/Aurelia-Transit-Railway
+          plugin_languages_analysis_timeout: 75
+          plugin_languages_analysis_timeout_repositories: 50
           plugin_languages_categories: programming
           plugin_languages_colors: github
           plugin_languages_ignored: shell, powershell
@@ -49,3 +50,16 @@ jobs:
           plugin_languages_other: yes
           plugin_languages_sections: most-used
           plugin_languages_threshold: 2%
+      # The built-in token can't count languages across the organisation, so the card's heading says 0. Drop the number.
+      - name: Save the card
+        run: |
+          card=/metrics_renders/github-metrics.svg
+          grep -q 'Most used languages' "$card"
+          if grep -q 'Reached maximum execution time' "$card"; then echo "::error::Incomplete, keeping the previous card"; exit 1; fi
+          sed 's/\b0 Languages/Languages/' "$card" > github-metrics.svg
+          git add github-metrics.svg
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore(profile): daily metrics'
+          git push
