@@ -1,0 +1,36 @@
+# Redraws github-metrics.svg once a day. Options: https://github.com/lowlighter/metrics
+name: Metrics
+on:
+  schedule: [{ cron: "17 9 * * *" }] # about 5 am in New York
+  workflow_dispatch:
+  push:
+    branches: [main, feat/metrics]
+    paths: [.github/workflows/metrics.yml]
+permissions:
+  contents: write
+concurrency:
+  group: metrics
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Pinned to v3.34, so a changed tag can't run new code here.
+      - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          # GitHub's own short-lived token for this repo. It sees public data only.
+          token: ${{ github.token }}
+          committer_branch: ${{ github.ref_name }}
+          user: Jahrix
+          template: classic
+          base: header, activity, community, repositories, metadata
+          config_octicon: yes
+          config_timezone: America/New_York
+          plugin_languages: yes
+          plugin_languages_categories: programming
+          plugin_languages_colors: github
+          plugin_languages_ignored: shell, powershell
+          plugin_languages_limit: 8
+          plugin_languages_other: yes
+          plugin_languages_sections: most-used
+          plugin_languages_threshold: 2%
