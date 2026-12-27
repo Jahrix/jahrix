@@ -4,7 +4,7 @@ on:
   schedule: [{ cron: "17 9 * * *" }] # about 5 am in New York
   workflow_dispatch:
   push:
-    branches: [main, feat/metrics]
+    branches: [main]
     paths: [.github/workflows/metrics.yml]
 permissions:
   contents: write
@@ -50,13 +50,13 @@ jobs:
           plugin_languages_other: yes
           plugin_languages_sections: most-used
           plugin_languages_threshold: 2%
-      # The built-in token can't count languages across the organisation, so the card's heading says 0. Drop the number.
+      # The built-in token can't count languages or see the organisation, so the card says 0 for both. Correct them.
       - name: Save the card
         run: |
           card=/metrics_renders/github-metrics.svg
           grep -q 'Most used languages' "$card"
           if grep -q 'Reached maximum execution time' "$card"; then echo "::error::Incomplete, keeping the previous card"; exit 1; fi
-          sed 's/\b0 Languages/Languages/' "$card" > github-metrics.svg
+          sed 's/\b0 Languages/Languages/; s/Member of 0 organizations/Member of aurelia-works/' "$card" > github-metrics.svg
           git add github-metrics.svg
           git diff --cached --quiet && exit 0
           git config user.name 'github-actions[bot]'

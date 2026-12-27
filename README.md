@@ -2,6 +2,10 @@
 
 I build Minecraft transit and rendering mods and native macOS apps under [Aurelia Works](https://github.com/aurelia-works).
 
+## Metrics
+
+![GitHub metrics: activity, repositories and most used languages](/github-metrics.svg)
+
 ## Active
 
 - **[Aurelia Transit Railway](https://github.com/aurelia-works/Aurelia-Transit-Railway)**: a Minecraft transit mod for Fabric 1.20.1. Trains follow route control, run through block-spaced signals with AWS and TPWS, and have a driver HUD. Passengers walk real routes to platforms and board through doors.
