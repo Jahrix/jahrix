@@ -13,7 +13,7 @@ concurrency:
 jobs:
   metrics:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       # Pinned to v3.34, so a changed tag can't run new code here.
       - uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
@@ -27,6 +27,21 @@ jobs:
           config_octicon: yes
           config_timezone: America/New_York
           plugin_languages: yes
+          # Most of the code lives in aurelia-works. Read those repos and count only Jah's own commits.
+          commits_authoring: .user.login, 66898339+Jahrix@users.noreply.github.com
+          plugin_languages_indepth: yes
+          plugin_languages_indepth_custom: >-
+            Jahrix/jahrix-stack,
+            aurelia-works/Aurelia-Transit-Railway,
+            aurelia-works/Transport-Simulation-Core,
+            aurelia-works/AureliaShaders,
+            aurelia-works/aureliamap,
+            aurelia-works/AureliaRadio,
+            aurelia-works/AureliaLaunch,
+            aurelia-works/aurelia-transit-architecture,
+            aurelia-works/aurelia-transit-utilities
+          plugin_languages_analysis_timeout: 15
+          plugin_languages_analysis_timeout_repositories: 7.5
           plugin_languages_categories: programming
           plugin_languages_colors: github
           plugin_languages_ignored: shell, powershell
